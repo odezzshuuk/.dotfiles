@@ -17,6 +17,7 @@
 --     'dotnet',
 --     '<my_folder>/Microsoft.CodeAnalysis.LanguageServer.dll',
 --     '--stdio',
+--     '--autoLoadProjects',
 --   },
 --   ```
 --   where `<my_folder>` has to be the folder you extracted the nuget package to.
@@ -28,31 +29,9 @@ local fs = vim.fs
 local group = vim.api.nvim_create_augroup('lspconfig.roslyn_ls', { clear = true })
 
 ---@param client vim.lsp.Client
----@param target string
-local function on_init_sln(client, target)
-  vim.notify('Initializing: ' .. target, vim.log.levels.TRACE, { title = 'roslyn_ls' })
-  ---@diagnostic disable-next-line: param-type-mismatch
-  client:notify('solution/open', {
-    solution = vim.uri_from_fname(target),
-  })
-end
-
----@param client vim.lsp.Client
----@param project_files string[]
-local function on_init_project(client, project_files)
-  vim.notify('Initializing: projects', vim.log.levels.TRACE, { title = 'roslyn_ls' })
-  ---@diagnostic disable-next-line: param-type-mismatch
-  client:notify('project/open', {
-    projects = vim.tbl_map(function(file)
-      return vim.uri_from_fname(file)
-    end, project_files),
-  })
-end
-
----@param client vim.lsp.Client
 local function refresh_diagnostics(client)
   local capabilities = vim
-    .iter(client.dynamic_capabilities.capabilities.diagnosticProvider)
+    .iter(client.dynamic_capabilities.capabilities.diagnosticProvider or {})
     :map(function(cap)
       return cap.registerOptions.identifier
     end)
@@ -152,16 +131,40 @@ local function handle_fix_all_action(client, command, bufnr)
   end)
 end
 
+---checks if available server supports autoLoadProjects flag
+---@param cmd string[]
+---@return boolean
+local function supports_autoload(cmd)
+  if vim.fn.executable(cmd[1]) ~= 1 then
+    return false
+  end
+
+  -- `roslyn-language-server` requires a transport flag (--stdio) even for `--version`.
+  local probe = vim.tbl_filter(function(arg)
+    return arg ~= '--autoLoadProjects'
+  end, cmd)
+  table.insert(probe, '--version')
+
+  local out = vim.system(probe, { text = true }):wait()
+  local version = vim.version.parse(out.stdout or '')
+
+  return out.code == 0 and version ~= nil and vim.version.ge(version, '5.8.0')
+end
+
 ---@type vim.lsp.Config
 return {
   name = 'roslyn_ls',
+  before_init = function(_, config)
+    local cmd = config.cmd
+    if type(cmd) == 'table' and not supports_autoload(cmd) then
+      vim.notify("roslyn_ls: minimum required version is 5.8.0; projects won't be loaded", vim.log.levels.ERROR)
+    end
+  end,
   cmd = {
     vim.env.HOME .. '/.vscode/extensions/ms-dotnettools.csharp-2.160.4-linux-x64/.roslyn/Microsoft.CodeAnalysis.LanguageServer',
-    '--logLevel',
-    'Information',
-    '--extensionLogDirectory',
-    fs.joinpath(uv.os_tmpdir(), 'roslyn_ls/logs'),
     '--stdio',
+    -- the server finds and opens the solution (or projects) in the workspace folder
+    '--autoLoadProjects',
   },
 
   cmd_env = {
@@ -288,27 +291,6 @@ return {
       end
     end
   end,
-  on_init = {
-    function(client)
-      local root_dir = client.config.root_dir
-
-      -- try load first solution we find
-      for entry, type in fs.dir(root_dir) do
-        if type == 'file' and (vim.endswith(entry, '.sln') or vim.endswith(entry, '.slnx')) then
-          on_init_sln(client, fs.joinpath(root_dir, entry))
-          return
-        end
-      end
-
-      -- if no solution is found load project
-      for entry, type in fs.dir(root_dir) do
-        if type == 'file' and vim.endswith(entry, '.csproj') then
-          on_init_project(client, { fs.joinpath(root_dir, entry) })
-        end
-      end
-    end,
-  },
-
   on_attach = function(client, bufnr)
     -- avoid duplicate autocmds for same buffer
     if vim.api.nvim_get_autocmds({ buffer = bufnr, group = group })[1] then

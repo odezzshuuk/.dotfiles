@@ -39,9 +39,9 @@ local colors_overwrite = {
   DiffDelete = { fg = nil, bg = mini_palette.red_bg },
   DiffText   = { fg = nil, bg = mini_palette.yellow_bg },
 
-  --lsp
-  LspReferenceRead = { bg = "#0cf1cc", fg = "#0a140c" },
-  LspReferenceText = { bg = "#0cf1cc", fg = "#0a140c" },
+  -- lsp
+  LspReferenceRead = { bg = "#383a1a" },
+  LspReferenceText = { bg = "#383a1a" },
 
   --- FzfLua
   FzfLuaNormal                = { fg = mini_palette.fg_edge, bg = mini_palette.bg_edge2 },
