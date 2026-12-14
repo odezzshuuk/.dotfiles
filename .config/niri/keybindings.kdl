@@ -19,7 +19,7 @@ binds {
     Mod+Shift+Space hotkey-overlay-title="Run an Application" { spawn-sh "rofi -show drun"; }
     Mod+Space hotkey-overlay-title="Find a window" { spawn-sh "rofi -show window -matching fuzzy -sort"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: hyprlock" { spawn "hyprlock --grace 5"; }
-    Mod+Ctrl+I hotkey-overlay-title="Speech to text application" { spawn-sh "handy-minimal --toggle-transcription"; }
+    Mod+Ctrl+I hotkey-overlay-title="Speech to text application" { spawn-sh "handy --toggle-transcription"; }
     Mod+Ctrl+O hotkey-overlay-title="Read out loud the clipboard" { spawn-sh "clipboard-tts.sh"; }
 
 

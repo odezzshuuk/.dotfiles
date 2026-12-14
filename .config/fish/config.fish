@@ -56,3 +56,10 @@ end
 # pnpm end
 
 starship init fish | source
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/odezzshog/.local/bin" $PATH
+
+# opencode
+fish_add_path /home/odezzshog/.opencode/bin

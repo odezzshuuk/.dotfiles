@@ -60,3 +60,7 @@ bind -x '"\C-f": fzf_change_directory'
 
 
 . "$HOME/.cargo/env"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/odezzshog/.local/bin:$PATH"

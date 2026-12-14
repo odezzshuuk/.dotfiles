@@ -38,6 +38,39 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+--- Fully expand a minimized split when the cursor moves into it.
+--- By default Vim only grows such a window to 'winwidth'/'winheight', which
+--- leaves it barely expanded. Here we detect that case and maximize it instead.
+local expand_minimized_group_id = vim.api.nvim_create_augroup("ExpandMinimizedWindow", { clear = true })
+vim.api.nvim_create_autocmd("WinEnter", {
+  group = expand_minimized_group_id,
+  pattern = "*",
+  callback = function()
+    local win = vim.api.nvim_get_current_win()
+
+    -- Ignore floating windows.
+    local config = vim.api.nvim_win_get_config(win)
+    if config.relative and config.relative ~= "" then return end
+
+    -- Ignore special buffers (quickfix, help, terminal, ...).
+    if vim.bo.buftype ~= "" then return end
+
+    -- Let mini.files manage the size of its own explorer windows.
+    local filetype = vim.bo.filetype
+    if filetype == "minifiles" or filetype == "minifiles-help" then return end
+
+    local width = vim.api.nvim_win_get_width(win)
+    local height = vim.api.nvim_win_get_height(win)
+
+    -- A window at or below the automatic-resize thresholds is a "minimized"
+    -- one; Vim would only grow it to 'winwidth'/'winheight'.
+    if width > vim.o.winwidth and height > vim.o.winheight then return end
+
+    vim.cmd("wincmd |")
+    vim.cmd("wincmd _")
+  end,
+})
+
 --- when window minimized, lose focus
 --- impossible to implement, "focusable" is not supported property for widow
 -- vim.api.nvim_create_autocmd("WinResized", {
