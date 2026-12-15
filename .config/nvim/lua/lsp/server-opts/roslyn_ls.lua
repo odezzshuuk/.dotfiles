@@ -161,7 +161,7 @@ return {
     end
   end,
   cmd = {
-    vim.env.HOME .. '/.vscode/extensions/ms-dotnettools.csharp-2.160.4-linux-x64/.roslyn/Microsoft.CodeAnalysis.LanguageServer',
+    vim.env.HOME .. '/.vscode/extensions/ms-dotnettools.csharp-11.10.7-linux-x64/.roslyn/Microsoft.CodeAnalysis.LanguageServer',
     '--stdio',
     -- the server finds and opens the solution (or projects) in the workspace folder
     '--autoLoadProjects',

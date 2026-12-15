@@ -61,6 +61,8 @@ bind -x '"\C-f": fzf_change_directory'
 
 . "$HOME/.cargo/env"
 
-
-# Added by Antigravity CLI installer
-export PATH="/home/odezzshog/.local/bin:$PATH"
+# dotnetup: begin
+if [ -x "$HOME/.dotnetup/dotnetup" ]; then
+    eval "$("$HOME/.dotnetup/dotnetup" env script --shell bash --dotnet --dotnetup)"
+fi
+# dotnetup: end

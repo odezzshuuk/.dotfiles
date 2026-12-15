@@ -88,3 +88,31 @@ blender/*/config/*
 !tmux-powerline/**
 
 !.fdignore
+
+# Versioned git hooks (installed into ~/.dotfiles/hooks via install-hooks.sh)
+!dotfiles/
+!dotfiles/**
+
+# --- Secret/PII safety net (nested rules override the allow list above) ---
+fish/fish_variables
+fish/fish_history
+nvim/*.log
+**/*.log
+**/*.local
+**/*.secret
+**/.env
+**/.env.*
+gh/
+opencode/auth.json
+rclone/
+Code/User/globalStorage/
+gcloud/
+azure/
+**/hosts.yml
+**/auth.json
+**/credentials
+**/credentials.json
+**/id_rsa
+**/id_ed25519
+**/*.pem
+**/*.key

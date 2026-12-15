@@ -41,3 +41,36 @@
 **/.DS_Store
 .vscode
 *test*
+
+# --- Secret/PII safety net (later rules win over the allow list above) ---
+# Keep in sync with .config/.gitignore, which overrides these for .config/**.
+*.log
+*.local
+*.secret
+.env
+.env.*
+.netrc
+.npmrc
+.pgpass
+.pypirc
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+hosts.yml
+auth.json
+credentials
+credentials.json
+rclone.conf
+kubeconfig
+.ssh/id_*
+.aws/
+.gnupg/
+.docker/
+.kube/

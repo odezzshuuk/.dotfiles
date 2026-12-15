@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Dotfiles pre-push gate: scans every commit about to be pushed, then
+# delegates to Git LFS. This still runs after `git commit --no-verify`,
+# so it is the real local safety net.
+set -u
+
+HOOK_DIR=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=secret-scan-lib.sh
+. "$HOOK_DIR/secret-scan-lib.sh"
+
+# git lfs pre-push needs the ref list on stdin, so save it for later.
+stdin_file=$(mktemp) || exit 1
+trap 'rm -f "$stdin_file"' EXIT
+cat > "$stdin_file"
+
+zero=0000000000000000000000000000000000000000
+status=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "${local_sha:-}" ] && continue
+  [ "$local_sha" = "$zero" ] && continue   # branch deletion
+
+  if [ "$remote_sha" = "$zero" ]; then
+    range="$local_sha"                    # new branch: scan all its history
+  else
+    range="$remote_sha..$local_sha"
+  fi
+
+  # Nothing to push for this ref.
+  [ -z "$(git rev-list -n 1 "$range" 2>/dev/null)" ] && continue
+
+  paths=$(git log --diff-filter=AMR --format= --name-only "$range" 2>/dev/null | sort -u)
+  scan_paths "$paths" || status=1
+
+  # Only added lines: don't block on unrelated pre-existing noise.
+  added=$(git log -p --no-color --format= "$range" 2>/dev/null \
+    | grep -E '^\+' | grep -vE '^\+\+\+' || true)
+  if [ -n "$added" ]; then
+    scan_text "push $local_ref" "$added" || status=1
+    warn_pii "push $local_ref" "$added"
+  fi
+done < "$stdin_file"
+
+if [ "$status" -ne 0 ]; then
+  block_message
+  exit 1
+fi
+
+# Existing Git LFS logic (fail loudly if the binary disappeared).
+command -v git-lfs >/dev/null 2>&1 || {
+  printf >&2 "\n%s\n\n" "This repository is configured for Git LFS but 'git-lfs' was not found on your path. If you no longer wish to use Git LFS, remove this hook by deleting the 'pre-push' file in the hooks directory (set by 'core.hookspath'; usually '.git/hooks')."
+  exit 2
+}
+git lfs pre-push "$@" < "$stdin_file"

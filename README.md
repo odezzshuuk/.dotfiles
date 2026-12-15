@@ -6,6 +6,21 @@
 alias dotfiles='/usr/bin/git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME'
 ```
 
+## Git Hooks
+
+Versioned hooks live in `~/.config/dotfiles/hooks/` and guard against committing
+secrets or personal data. Git runs hooks from the git directory (`~/.dotfiles/hooks/`),
+which is not tracked, so install them after cloning on a new machine, or after
+`git lfs install` has rewritten the hooks:
+
+```sh
+~/.config/dotfiles/install-hooks.sh
+```
+
+The installer symlinks `pre-commit`, `pre-push`, and `secret-scan-lib.sh` into the
+repo's hooks directory and leaves the existing Git LFS hooks in place. Re-run it
+whenever those symlinks are replaced.
+
 ## Gist
 
 Commit local `~/.editorconfig` to update remote `.editorconfig` at github gist

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Dotfiles pre-commit gate: blocks staged secrets, credential files and
+# obvious personal email addresses. Works in the bare-repo + work-tree setup.
+set -u
+
+HOOK_DIR=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=secret-scan-lib.sh
+. "$HOOK_DIR/secret-scan-lib.sh"
+
+# Git runs hooks from $GIT_DIR in a bare repo, so move to the work tree.
+WT=$(git rev-parse --show-toplevel 2>/dev/null || true)
+[ -n "$WT" ] || WT=$(git config --get core.worktree || true)
+[ -n "$WT" ] || WT="$HOME"
+cd "$WT" 2>/dev/null || true
+
+files=()
+while IFS= read -r -d '' f; do
+  files+=("$f")
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+[ ${#files[@]} -eq 0 ] && exit 0
+
+status=0
+
+scan_paths "$(printf '%s\n' "${files[@]}")" || status=1
+
+for f in "${files[@]}"; do
+  # Skip binary files (grep -I finds no text).
+  if git show ":$f" 2>/dev/null | grep -Iq .; then
+    text=$(git show ":$f" 2>/dev/null)
+    scan_text "$f" "$text" || status=1
+    warn_pii "$f" "$text"
+  fi
+done
+
+if [ "$status" -ne 0 ]; then
+  block_message
+  exit 1
+fi
+exit 0
