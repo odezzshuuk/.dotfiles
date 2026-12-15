@@ -1,43 +1,8 @@
 local fzf_lua = require "fzf-lua"
 local actions = require "fzf-lua.actions"
 
-local files_fd_exclude =
-    [[--exclude '.git/' ]] .. [[--exclude node_modules/ ]]
-    .. [[--exclude 'cache/' ]]
-    .. [[--exclude '*.cache' ]]
-    .. [[--exclude '.venv/' ]]
-    .. [[--exclude 'node_modules/' ]]
-    .. [[--exclude '*.o' ]]
-    .. [[--exclude '*.a' ]]
-    .. [[--exclude '*.out' ]]
-    .. [[--exclude '*.class' ]]
-    .. [[--exclude '*.pdf' ]]
-    .. [[--exclude '*.mkv' ]]
-    .. [[--exclude '*.mp4' ]]
-    .. [[--exclude '*.jpg' ]]
-    .. [[--exclude '*.png' ]]
-    .. [[--exclude '*.psd' ]]
-    .. [[--exclude '*.zip' ]]
-    .. [[--exclude '*.glb' ]]
-    .. [[--exclude '*.gltf' ]]
-    .. [[--exclude '.next/' ]]
-    .. [[--exclude '__pycache__/' ]]
-    .. [[--exclude '*.blend' ]]
-    .. [[--exclude '*.blend1' ]]
-
-    -- unity
-    .. [[--exclude 'Temp/' ]]
-    .. [[--exclude 'Library/' ]]
-    .. [[--exclude '*.meta' ]]
-    .. [[--exclude '*.unity' ]]
-    .. [[--exclude '*.prefab' ]]
-    .. [[--exclude '*.asset' ]]
-    .. [[--exclude '*.fbx' ]]
-    .. [[--exclude '*.controller' ]]
-
-    -- godot
-    .. [[--exclude '*.import' ]]
-    .. [[--exclude '*.uid' ]]
+-- Shared with telescope, see `lua/plugin/patches/file-ignore.lua`
+local files_fd_exclude = require("plugin.patches.file-ignore").files_fd_exclude
 
 
 local rg_include = [[ .github ]]

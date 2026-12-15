@@ -3,9 +3,6 @@ if not status_ok then
   return
 end
 
-local lst = telescope.load_extension("luasnip")
-local luasnip = require("luasnip")
-
 local actions = require("telescope.actions")
 
 telescope.setup({
@@ -14,33 +11,8 @@ telescope.setup({
     selection_caret = " ",
     path_display = { "truncate" },
 
-    file_ignore_patterns = {
-      ".git/",
-      "cache/",
-      "%.cache",
-      ".venv/",
-      "node_modules/",
-      "%.o",
-      "%.a",
-      "%.out",
-      "%.class",
-      "%.pdf",
-      "%.mkv",
-      "%.mp4",
-      "%.zip",
-      ".next/",
-      "__pycache__/",
-
-      -- unity
-      "Temp/",
-      "Library/",
-      "%.meta",
-      "%.unity",
-      "%.prefab",
-      "%.asset",
-      "%.fbx",
-      "%.controller",
-    },
+    -- Same patterns as fzf-lua's `files_fd_exclude`, see `lua/plugin/patches/file-ignore.lua`
+    file_ignore_patterns = require("plugin.patches.file-ignore").telescope_ignore_patterns,
     mappings = {
       i = {
         ["<C-n>"] = actions.cycle_history_next,
@@ -142,17 +114,5 @@ telescope.setup({
   },
 
   extensions = {
-    luasnip = {
-      search = function(entry)
-        return lst.filter_null(entry.context.trigger)
-            .. " "
-            .. lst.filter_null(entry.context.name)
-            .. " "
-            .. entry.ft
-            .. " "
-            .. lst.filter_description(entry.context.name, entry.context.description)
-            .. lst.get_docstring(luasnip, entry.ft, entry.context)[1]
-      end,
-    },
   },
 })

@@ -3,15 +3,15 @@ local gitsigns = require('gitsigns')
 local hop = require("hop")
 local drop_bar = require("dropbar.api")
 
-local diagnostic_goto_opts = require('utils').diagnostic_goto_opts
-local toggle_inlay_hints = require('utils').toggle_inlay_hints
-local operation_in_split = require('utils').operation_in_split
-local toggle_window_maximize_equalize = require('funcset.toggle_window_maximize_equalize')
-local toggle_diagnostic_virtual_text = require("utils").toggle_diagnostic_virtual_text
-local fzf_lua_lsp_general_opts = require "plugins.fzf-lua".lsp_general_opts
+local diagnostic_goto_opts = require('utils.diagnostic_goto_opts')
+local toggle_inlay_hints = require('utils.toggle_inlay_hints')
+local operation_in_split = require('utils.operation_in_split')
+local toggle_window_maximize_equalize = require('utils.toggle_window_maximize_equalize')
+local toggle_diagnostic_virtual_text = require("utils.toggle_diagnostic_virtual_text")
+local fzf_lua_lsp_general_opts = require "plugin.setups.fzf-lua".lsp_general_opts
 
-local toggle_mini_files = require("plugins.mini").toggle_mini_files
-local borders = require('utils').listed_borders
+local toggle_mini_files = require("plugin.setups.mini").toggle_mini_files
+local borders = require('utils.listed_borders')
 
 local opts_desc = function(desc) if desc then
     return { noremap = true, silent = true, desc = desc }
@@ -33,7 +33,8 @@ vim.g.maplocalleader = " "
 
 -- leader key essential keymaps
 vim.keymap.set("n", "<leader>e", toggle_mini_files, opts_desc("Files Explorer"))
-vim.keymap.set('n', "<leader>f", fzf_lua.files, opts_desc("Find Files"))
+-- vim.keymap.set('n', "<leader>f", fzf_lua.files, opts_desc("Find Files"))
+vim.keymap.set('n', "<leader>f", require("telescope.builtin").find_files, opts_desc("Find Files"))
 vim.keymap.set('n', "<leader>b", fzf_lua.buffers, opts_desc("Buffers"))
 vim.keymap.set('n', "<leader>o", "<cmd>Outline<cr>", opts_desc("File Outline"))
 vim.keymap.set('n', '<leader>F', function() fzf_lua.live_grep(fzf_lua_lsp_general_opts) end, { nowait = true, noremap = true, desc = 'Find Text' })
@@ -56,7 +57,7 @@ vim.keymap.set(
   'n',
   'gvr',
   function()
-    -- operation_in_split(require('plugins.fzf-lua').fzf_lua_references_with_opts) 
+    -- operation_in_split(require('plugin.fzf-lua').fzf_lua_references_with_opts) 
     operation_in_split(function() fzf_lua.lsp_references(fzf_lua_lsp_general_opts) end)
   end,
   opts_desc("Goto reference in split")

@@ -14,7 +14,7 @@
 -- vim.cmd('colorscheme onedark_vivid')
 vim.cmd('colorscheme onedark_dark')
 -- vim.cmd('colorscheme vaporwave')
-local mini_palette = require('plugins.mini').palette
+local mini_palette = require('plugin.setups.mini').palette
 local ayu_palette = require('ayu.colors').generate()
 
 

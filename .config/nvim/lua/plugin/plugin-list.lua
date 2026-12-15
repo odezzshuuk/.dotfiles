@@ -9,7 +9,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
   end,
 })
 
-vim.pack.add({
+return {
   -- useful module packer
   { src = 'https://github.com/nvim-mini/mini.nvim', version = 'stable' }, -- ai completion
   { src = "https://github.com/github/copilot.vim" },
@@ -39,12 +39,6 @@ vim.pack.add({
   { src = "https://github.com/hrsh7th/cmp-cmdline" },
   { src = "https://github.com/hrsh7th/cmp-nvim-lsp" },
   { src = "https://github.com/hrsh7th/cmp-nvim-lua" },
-  { src = "https://github.com/saadparwaiz1/cmp_luasnip" }, -- snippet completions
-  {
-    src = "https://github.com/L3MON4D3/LuaSnip",
-    build = "make install_jsregexp",
-  },
-  { src = "https://github.com/rafamadriz/friendly-snippets" }, -- a bunch of snippets to use
   { src = "https://github.com/folke/lazydev.nvim", },
 
   -- telescope
@@ -104,5 +98,4 @@ vim.pack.add({
     version = "dev",
   },
   { src = "https://github.com/odezzshuuk/strudelPWA.nvim" },
-})
-
+}

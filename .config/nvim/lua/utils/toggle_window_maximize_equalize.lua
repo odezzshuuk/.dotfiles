@@ -1,5 +1,5 @@
 
-local is_normal_window = require("utils").is_normal_window
+local is_normal_window = require("utils.is_normal_window")
 
 return function()
   local current_tab = vim.api.nvim_get_current_tabpage()

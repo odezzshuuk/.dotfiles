@@ -1,6 +1,6 @@
 -- Commands
-local diff_clipboard = require('funcset.diff_clipboard')
-local notify_file_detail_info = require('funcset.notify_file_detail_info')
+local diff_clipboard = require('utils.diff_clipboard')
+local notify_file_detail_info = require('utils.notify_file_detail_info')
 
 vim.api.nvim_create_user_command('DiffClipboard', diff_clipboard, {})
 vim.api.nvim_create_user_command("FileDetail", notify_file_detail_info, {})

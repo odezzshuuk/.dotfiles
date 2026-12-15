@@ -1,5 +1,5 @@
 local lualine = require('lualine')
-local palette = require('plugins.mini').palette
+local palette = require('plugin.setups.mini').palette
 
 local show_in_width = function()
   return  vim.fn.winwidth(0) > 135
